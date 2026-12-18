@@ -1,0 +1,38 @@
+# Travis CI pipeline: builds the Docker images of the four services
+# and deploys (pushes) them to Docker Hub.
+# Required Travis environment variables: DOCKER_USERNAME, DOCKER_PASSWORD
+# (The same pipeline also runs with GitHub Actions: .github/workflows/ci-cd.yml - see README)
+language: minimal
+dist: jammy
+
+services:
+  - docker
+
+branches:
+  only:
+    - main
+
+before_install:
+  - docker -v
+
+install:
+  - echo "No install step needed, dependencies are installed inside the Docker images"
+
+script:
+  # ---------- BUILD ----------
+  - docker build -t $DOCKER_USERNAME/udagram-api-feed:latest -t $DOCKER_USERNAME/udagram-api-feed:v$TRAVIS_BUILD_NUMBER ./udagram-api-feed
+  - docker build -t $DOCKER_USERNAME/udagram-api-user:latest -t $DOCKER_USERNAME/udagram-api-user:v$TRAVIS_BUILD_NUMBER ./udagram-api-user
+  - docker build -t $DOCKER_USERNAME/udagram-frontend:latest -t $DOCKER_USERNAME/udagram-frontend:v$TRAVIS_BUILD_NUMBER ./udagram-frontend
+  - docker build -t $DOCKER_USERNAME/reverseproxy:latest -t $DOCKER_USERNAME/reverseproxy:v$TRAVIS_BUILD_NUMBER ./udagram-reverseproxy
+
+after_success:
+  # ---------- DEPLOY to Docker Hub ----------
+  - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+  - docker push $DOCKER_USERNAME/udagram-api-feed:latest
+  - docker push $DOCKER_USERNAME/udagram-api-feed:v$TRAVIS_BUILD_NUMBER
+  - docker push $DOCKER_USERNAME/udagram-api-user:latest
+  - docker push $DOCKER_USERNAME/udagram-api-user:v$TRAVIS_BUILD_NUMBER
+  - docker push $DOCKER_USERNAME/udagram-frontend:latest
+  - docker push $DOCKER_USERNAME/udagram-frontend:v$TRAVIS_BUILD_NUMBER
+  - docker push $DOCKER_USERNAME/reverseproxy:latest
+  - docker push $DOCKER_USERNAME/reverseproxy:v$TRAVIS_BUILD_NUMBER
