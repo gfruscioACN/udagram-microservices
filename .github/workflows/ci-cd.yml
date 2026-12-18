@@ -1,0 +1,45 @@
+# CI/CD pipeline (GitHub Actions, used instead of Travis CI - see README)
+# On every push to main it builds the Docker images of the four services
+# and deploys (pushes) them to Docker Hub.
+# Required repository secrets: DOCKER_USERNAME, DOCKER_PASSWORD (Docker Hub access token)
+name: CI/CD - Build and deploy Docker images
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    name: Build and deploy Docker images
+    runs-on: ubuntu-latest
+    env:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      TAG: v${{ github.run_number }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # ---------- BUILD ----------
+      - name: Build udagram-api-feed image
+        run: docker build -t $DOCKER_USERNAME/udagram-api-feed:$TAG -t $DOCKER_USERNAME/udagram-api-feed:latest ./udagram-api-feed
+
+      - name: Build udagram-api-user image
+        run: docker build -t $DOCKER_USERNAME/udagram-api-user:$TAG -t $DOCKER_USERNAME/udagram-api-user:latest ./udagram-api-user
+
+      - name: Build udagram-frontend image
+        run: docker build -t $DOCKER_USERNAME/udagram-frontend:$TAG -t $DOCKER_USERNAME/udagram-frontend:latest ./udagram-frontend
+
+      - name: Build reverseproxy image
+        run: docker build -t $DOCKER_USERNAME/reverseproxy:$TAG -t $DOCKER_USERNAME/reverseproxy:latest ./udagram-reverseproxy
+
+      # ---------- DEPLOY ----------
+      - name: Log in to Docker Hub
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "$DOCKER_USERNAME" --password-stdin
+
+      - name: Deploy images to Docker Hub
+        run: |
+          docker push --all-tags $DOCKER_USERNAME/udagram-api-feed
+          docker push --all-tags $DOCKER_USERNAME/udagram-api-user
+          docker push --all-tags $DOCKER_USERNAME/udagram-frontend
+          docker push --all-tags $DOCKER_USERNAME/reverseproxy
