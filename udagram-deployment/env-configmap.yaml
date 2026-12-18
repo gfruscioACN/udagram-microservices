@@ -1,0 +1,14 @@
+# Non-confidential configuration.
+# __POSTGRES_HOST__ and __AWS_BUCKET__ are replaced by deploy.sh with the real values.
+# Confidential values (database credentials, JWT secret) are NOT stored in git:
+# they are created as the Kubernetes secret "env-secret" by deploy.sh.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: env-config
+data:
+  POSTGRES_HOST: "__POSTGRES_HOST__"
+  POSTGRES_DB: "postgres"
+  AWS_BUCKET: "__AWS_BUCKET__"
+  AWS_REGION: "us-east-1"
+  URL: "http://localhost:8100"

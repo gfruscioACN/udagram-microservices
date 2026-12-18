@@ -1,0 +1,17 @@
+# The reverse proxy is the only public entry point of the application:
+# it routes /api/v0/feed to backend-feed, /api/v0/users to backend-user
+# and everything else to the frontend.
+apiVersion: v1
+kind: Service
+metadata:
+  name: reverseproxy
+  labels:
+    app: reverseproxy
+spec:
+  type: LoadBalancer
+  selector:
+    app: reverseproxy
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
