@@ -6,7 +6,7 @@ containerized with Docker, built and pushed by a CI/CD pipeline and deployed on 
 cluster on AWS (EKS).
 
 ## Note for the reviewer - CI/CD with GitHub Actions instead of Travis CI
-
+The Travis CI pipeline definition is included in `.travis.yml` (same build and deploy steps); the screenshot shows the equivalent pipeline executed with GitHub Actions.
 The CI/CD pipeline uses **GitHub Actions instead of Travis CI**, because Travis CI now requires
 a credit card to activate even its free plan and I do not have one available.
 The pipeline does exactly what the Travis pipeline is asked to do: on every push to `main`
